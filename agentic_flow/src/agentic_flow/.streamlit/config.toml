@@ -1,0 +1,15 @@
+[global]
+showWarningOnDirectExecution = false
+
+[logger]
+level = "error"
+
+
+[browser]
+gatherUsageStats = false
+
+[server]
+enableCORS = false
+enableXsrfProtection = false
+fileWatcherType = "poll"
+maxUploadSize = 400

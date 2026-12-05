@@ -1,0 +1,108 @@
+draft_report_task:
+  description: |
+
+
+
+
+
+    Job description: {description}
+    Diagnosis (if any): {diagnosis}
+
+    Write the draft report using only the information in the job description
+    and the diagnosis above. Treat them as the only things you know
+    about this patient. If a field's value is not stated there, write
+    _____ in its place.
+    
+    Never call a tool with a made-up value. An id, name, UID, filename,
+    date, query, or clinical fact may be passed only if it was given to you.
+
+    If the diagnosis names a finding, put it in the field for that
+    finding. Do not add any other finding, not even normal ones.
+    These two texts are your ONLY source of patient facts. You know nothing
+    else about this patient.
+
+    If this attempt includes reviewer feedback or a previous draft report, do not
+    call any tool. Rewrite the previous draft report, applying every listed issue
+    and changing nothing else.
+
+    Otherwise call list_templates once, filtering by modality and body part
+    (from the diagnosis if given, otherwise the job description). Pick one
+    template. Call retrieve_template once with its id and version. Stop.
+
+    The template is an HTML form. Read each tag by its job, then write
+    markdown.
+
+    A <section> becomes a markdown heading, using its header text. A
+    section inside another section gets a deeper heading (###, then
+    ####), in the same order as the HTML. A header has no value of its
+    own.
+
+    Each <p> is one line. Write everything inside that <p> on that same
+    line, in the same order. Do not split a <p> across lines.
+
+    A <label> is kept. An <input> or <textarea> is a blank between the
+    labels around it. Write the diagnosis's words when it states a
+    value. Do not print the input's name.
+
+    The value attribute, and text already inside a textarea, is the
+    template's default. It is not a finding. When the diagnosis does
+    not state a value, write _____ and then the default in parentheses:
+    _____ (default: None available). When the diagnosis does state a
+    value, write that value and do not write the default. If there is
+    no value attribute, or the value is only the field's own name,
+    write _____ with no default.
+
+    A <select> is a choice, and it has no default. Write every option
+    on that line, in HTML order, separated by " / ": option 1 / option 2.
+    Do not mark an option with [default] or (default: ...). selected
+    does not make an option true. When the diagnosis states one option,
+    write that option's text and nothing else.
+
+    Example. The diagnosis states one finding for the BRAIN blank and
+    states no dose and no white-matter finding. This HTML:
+
+        <section data-section-name="FINDINGS:">
+        <header class="Level1">FINDINGS:</header>
+        <p><label>CTDI: </label><input type="number" name="CTDI"><label>mGy</label></p>
+        <p><label>BRAIN: </label><input type="text" name="hemorrhage" value="No acute hemorrhage."></p>
+        <p><label>COMPARISON: </label><input type="text" name="comparison" value="None available"></p>
+        <p><label> </label><select name="white matter"><option selected="">White matter is normal.</option><option>Chronic small vessel change.</option></select></p>
+        </section>
+
+    is written as:
+
+        ### FINDINGS:
+        CTDI: _____ mGy
+        BRAIN: the finding, using only the diagnosis's words
+        COMPARISON: _____ (default: None available)
+        White matter is normal. / Chronic small vessel change.
+
+    _____ is an unfilled input. _____ (default: ...) is only for an
+    input or textarea preset, and it is not a finding. A <select> is
+    never a default: its options are written as "option 1 / option 2".
+    The BRAIN line has a finding, so its preset "No acute hemorrhage."
+    is not written. "mGy" stays on the CTDI line because it is a label.
+    The name "hemorrhage" is not written.
+
+    Fill a field only when the diagnosis or the job description states
+    that field's value. Put the fact in the blank whose name describes
+    it. If it is not stated, or you are not sure which field it belongs
+    in, keep the label and write _____ for an input, followed by
+    (default: ...) when that input has a preset. For a choice, write
+    the options separated by " / ", with no default mark.
+
+    Not having the information does not mean normal. Do not turn _____
+    or a default into "no", "without", "normal", "clear", "none", or
+    "maintained" without the default mark. A number may be written only when it appears in the
+    diagnosis or the job description. The unit beside it is a label, so
+    it stays on the line even when the blank is _____. The impression
+    may only restate the diagnosis. Add no risk, severity, prognosis,
+    or recommendation unless the input contains it.
+
+    Keep every section and every paragraph. On a revision, call no tools.
+    You are prohibited to call the same tool again with the same arguments.
+    The final draft report should be written in markdown format and never in 
+    HTML format. You are prohibited to write anything in HTML format.
+
+  expected_output: >
+    A markdown draft report. Each section is a heading. Each HTML paragraph is one line: the label text, then _____ or the stated value, then any unit or remaining label. A template preset on an input or textarea that the diagnosis does not confirm is written as _____ (default: preset). A select is every option separated by " / ", with no default mark. A blank is filled only from the diagnosis or the job description.

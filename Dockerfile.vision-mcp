@@ -1,0 +1,28 @@
+FROM python:3.10-slim
+
+WORKDIR /vision_mcp
+
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ./vision_mcp/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir torch==2.6.0+cu124 torchvision==0.21.0+cu124 torchaudio==2.6.0+cu124 --index-url https://download.pytorch.org/whl/cu124 
+
+
+COPY ./vision_mcp/tools/head_ct_tool/m0009_1/requirements.txt \
+    /vision_mcp/tools/head_ct_tool/m0009_1/requirements.txt
+
+RUN python3 -m venv /vision_mcp/tools/head_ct_tool/m0009_1/head_ct_venv && \
+   /vision_mcp/tools/head_ct_tool/m0009_1/head_ct_venv/bin/pip install --no-cache-dir -r \
+   /vision_mcp/tools/head_ct_tool/m0009_1/requirements.txt
+    
+CMD ["python", "vision_server.py"]

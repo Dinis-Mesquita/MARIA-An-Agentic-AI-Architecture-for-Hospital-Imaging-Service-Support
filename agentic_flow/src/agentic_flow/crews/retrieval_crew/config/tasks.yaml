@@ -1,0 +1,19 @@
+retrieval_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Goal: {description}
+    User id (pass this as user_id on every tool call; leave empty if none; never invent one): {user_id}
+    Uploaded medical images: {medical_files_info}
+
+    Use pacs_query_tool to search for studies matching the goal.
+
+    Build filters strictly from what the goal explicitly states — never
+    guess or infer a missing value. A value present in the goal (e.g. a
+    study_uid) is a search filter, not proof that the study exists;
+    only pacs_query_tool's result confirms that.
+
+  expected_output: >
+    The search results returned by pacs_query_tool, reported accurately —
+    including when no studies matched. Do not state or imply that a
+    study exists beyond what pacs_query_tool actually returned.

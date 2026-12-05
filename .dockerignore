@@ -1,0 +1,9 @@
+venv/
+vllm_venv/
+__pycache__/
+*.pyc
+*.pyo
+.git
+diagrama_flow/
+tests/
+.env

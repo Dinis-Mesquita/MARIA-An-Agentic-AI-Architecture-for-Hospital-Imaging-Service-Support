@@ -1,0 +1,50 @@
+# Secrets. Keep these on the machine that runs Compose.
+.env
+.env.*
+!.env.example
+orthanc.json
+**/credentials.json
+
+# Python caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+venv/
+.venv/
+head_ct_venv/
+vllm_venv/
+
+# Orthanc studies. Compose creates db/ on first start.
+db/
+
+# Local databases, uploads, and audit trails
+neo4j/data/
+neo4j/logs/
+qdrant/storage/
+vision_mcp/studies/
+information_mcp/documents/
+agentic_flow/audit_logs/
+
+# Co-author code, withheld until it is published.
+# To publish it, delete these two lines and git add the folders.
+information_mcp/tools/rag_ich_assistant_2/
+vision_mcp/tools/head_ct_tool/m0009_1/
+
+# Detector weights, datasets, and working files
+vision_mcp/tools/head_ct_tool/m0009_1/data/
+vision_mcp/tools/head_ct_tool/m0009_1/datasets/
+vision_mcp/tools/head_ct_tool/m0009_1/models_ckpt/
+vision_mcp/tools/head_ct_tool/m0009_1/outputs/
+vision_mcp/tools/head_ct_tool/m0009_1/runtime_work/
+information_mcp/tools/rag_ich_assistant_2/runtime/
+
+# Logs
+*.log
+logs/
+
+# Generated flow diagrams
+diagrama_flow/

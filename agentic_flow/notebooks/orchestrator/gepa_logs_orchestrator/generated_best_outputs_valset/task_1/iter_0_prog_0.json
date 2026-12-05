@@ -1,0 +1,6 @@
+{
+    "steps": [
+        "PlanStep(assigned_agent='vision_agent', description=\"Analyze the medical image study with Study Instance UID 'ID_494156fc7d' (18 images) and the study with Study Instance UID 'ID_9044ad5d46' (24 images) for abnormalities or patterns consistent with known pathologies, extracting diagnostic findings.\", reason='Vision_agent is required to perform visual analysis of the provided DICOM studies to identify clinical findings, which is a prerequisite for triage.')",
+        "PlanStep(assigned_agent='triage_agent', description=\"Determine clinical urgency based on the diagnostic findings from both studies, and record this encounter in the patient's medical history.\", reason='Triage_agent must evaluate the urgency of the findings, as required whenever vision_agent performs diagnosis, and it must be the final step to ensure all prior analysis is complete.')"
+    ]
+}

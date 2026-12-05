@@ -1,0 +1,3 @@
+{
+    "goal": "Triage the 72 CT scan images belonging to two DICOM studies: Study UID ID_494156fc7d (28 images) and Study UID ID_9044ad5d46 (44 images). Analyze each image for acute findings such as hemorrhage, mass lesions, or acute infarcts, and assign a triage level (e.g., emergent, urgent, non-urgent) based on clinical severity."
+}

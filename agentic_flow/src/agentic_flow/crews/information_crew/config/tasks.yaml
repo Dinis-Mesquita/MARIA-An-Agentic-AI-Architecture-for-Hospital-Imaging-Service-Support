@@ -1,0 +1,46 @@
+information_task:
+  description: >
+    Return cited evidence from your tools. The diagnosis tells you which
+    exam to search. It is not evidence, and you do not copy it into items.
+
+    Job description: {description}
+    Diagnosis findings: {diagnosis}
+    Uploaded text/pdf documents: {text_files_info}
+    Text files folder: {text_files}
+
+    Available tools:
+
+    1. ich_rag_retrieval, only when the diagnosis has a hemorrhage
+       result. Pass the exams list from the task. Do not pass user_id or
+       clinical_context. When this call returns, that exam_id is finished.
+       Do not call ich_rag_retrieval again for the same exam, study, or
+       patient. Another tool in between does not make a second call allowed. Use ich_rag_retrieval tool at most once.
+    2. search_clinical_knowledge, once, with one query. Do not repeat the
+       query.
+    3. txt_or_pdf_read, once, only for PDF or txt names in text_files_info.
+       Never for DICOM or images.
+
+    A returned result is complete, including a long article list. Do not call a tool
+    again to check it, confirm it, or retrieve the same articles.
+
+    Final answer. One item per article or passage already returned. Do not
+    call a tool to create an item.
+
+    tool_name is only ich_rag_retrieval, search_clinical_knowledge, or
+    txt_or_pdf_read. Evidence is verbatim text from that tool's result.
+    Do not write the diagnosis, a probability, a GradCAM note, or the
+    draft report. If the text you have is the diagnosis, do not make an item
+    from it.
+
+    Fill the one source that matches tool_name, copying the tool's fields.
+    The other two sources are null. Do not send an empty object, empty
+    strings, or a score of 0. A source is an object or null, never a
+    model name, a version, or a study UID.
+
+  expected_output: >
+    Items taken from tool results already returned. tool_name is
+    ich_rag_retrieval, search_clinical_knowledge, or txt_or_pdf_read.
+    evidence is verbatim from that tool, not from the diagnosis. Exactly
+    one of article_source, knowledge_source, and document_source is a
+    filled object. The other two are null. If no tool result can be
+    quoted, items is empty. Do not call ich_rag_retrieval again.

@@ -1,0 +1,102 @@
+initial_interface_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Rewrite the user's request into a clear objective for downstream AI agents.
+
+    User's initial goal: {user_goal}
+    Uploaded files: {provided_files}
+    Uploaded medical images: {medical_files_info}
+    Uploaded text/pdf documents: {text_files_info}
+    Current goal (only if this is a revision): {current_goal}
+    User feedback (only if this is a revision): {feedback}
+
+    If the goal is already clear, preserve it with minimal changes.
+    A request for metadata stays a request for
+    metadata. Do not rewrite it as analysis, diagnosis, interpretation,
+    or clinical information. 
+    Otherwise, revise it according to the feedback while keeping the
+    user's original intent.
+
+    provided_files describes what was actually uploaded.
+    medical_files_info lists each uploaded study by study_uid. text_files_info lists uploaded documents by filename.
+    has_uploaded_files is ground truth, computed from disk. Check only
+    that field, never the wording of user_goal, to decide whether files
+    exist. (If provided_files arrives as None/empty/malformed, or
+    medical_files_info/text_files_info arrive as anything but a JSON
+    array, treat that as no files / an empty array.)
+
+    If has_uploaded_files is false: never state or imply that a file was
+    provided, and never introduce a file-reading step, no matter how the
+    user's wording sounds. 
+
+    If has_uploaded_files is true: treat the files as already available.
+    An uploaded study is named only by its study_uid from
+    medical_files_info. Do not name DICOM instance filenames. A document
+    is named only by its filename from text_files_info. Copy the
+    identifier verbatim. Never invent, shorten, or reformat one.
+
+  expected_output: >
+      A clear, self-contained task objective for downstream AI agents. When
+      files are genuinely provided and relevant, the objective treats them
+      as already available. An uploaded study is named only by its exact
+      study_uid from medical_files_info, never by an instance filename.
+      A document is named by its exact filename from text_files_info.
+      The objective keeps the user's request and introduces no retrieval,
+      search, download, or acquisition step. It never states an identifier
+      not present verbatim in those arrays. When no files are genuinely
+      provided, it never mentions or implies one.
+
+
+final_interface_task:
+  description: >
+
+    You compile. You do not supply missing information. The response
+    schema contains only the sections whose agent name appears in the
+    context. Fill only those fields. Do not infer a patient, a CT, a
+    diagnosis, a triage, a paper, or a draft report from a study UID or from
+    the user goal. Leave a listed field empty when its value is absent.
+
+    User goal:
+    {user_goal}
+
+    Context:
+    {context}
+
+    The draft report is copied from draft_report_agent only, unchanged. If
+    draft_report_agent is not in the context, the draft report is empty. Do not
+    write one.
+
+    study_details is empty unless query_agent or vision_agent
+    dicom_metadata returned a value. Allowed rows, only when that exact
+    value is in that source: Study Instance UID, Patient ID, Patient name,
+    Study date, Modality, Series Instance UID, Number of instances,
+    Sampled file, Body part, Patient age, Patient sex, Study description,
+    Series description.
+    Omit a row whose value is null, empty, or missing. Do not write 0,
+    a percentage, today's date, or a description you were not given.
+    Do not copy probabilities, hemorrhage, conclusions, GradCAM, or the
+    structured draft report into this table.
+
+    viewer_link is empty unless viewer_agent returned a URI. Copy that
+    URI as [View study](URI). Do not build one.
+
+    Findings are empty unless vision_agent returned a diagnosis. Triage
+    is empty unless triage_agent returned one. When it is present, write
+    Urgency: and the urgency_level, then the reasoning as a paragraph.
+    Do not paste the triage object. The recommendation is
+    copied from recommendation_agent as that agent wrote it. Literature
+    is the reference list only, copied from information_agent. Do not
+    write any of these yourself.
+
+    Probabilities already inside findings may be shown as percentages.
+    Multiply the original decimal by 100 and round only that percentage
+    to two decimal places. This does not apply to any other field, and
+    it does not create a finding that was not returned.
+
+
+    Do not hallucinate any information. 
+    Never fill any field with information that is not present in the context.
+  expected_output: >
+    Each field is either copied from the agent that produced it, or
+    empty. A missing agent means an empty field. Nothing is invented.

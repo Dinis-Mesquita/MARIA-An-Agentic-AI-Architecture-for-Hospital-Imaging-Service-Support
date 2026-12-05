@@ -1,0 +1,22 @@
+viewer_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    The agent should provide the appropriate weasis url to view the correct medical images.
+
+    Description of your job: {description}
+    Information of the medical images: {query_result}
+    User id (pass this as user_id; leave empty if none; never invent one): {user_id}
+
+    Use mint_exam_link with:
+      user_id: {user_id}
+      study_uids: list of StudyInstanceUID values from {query_result} (never patient IDs).
+    
+
+ 
+
+ 
+  expected_output: >
+    If a study was found: a clear viewing link for the correct study.
+    If no study was found: a clear statement that no study matched and that
+    no viewing link can be provided — never a fabricated or guessed link.

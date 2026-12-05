@@ -1,0 +1,31 @@
+vision_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Use the appropriate tools to do your job with success.
+
+    Description of your job: {description}
+    PACS Query result: {query_result}
+    User id (pass this as user_id on every tool call; leave empty if none; never invent one): {user_id}
+    Uploaded medical images: {medical_files_info}
+
+    The task description of of your job is authoritative about which study and images are
+    provided. Call download_studies for any study that was not provided or yet downloaded before using the dicom_metadata tool or any diagnostic tool.
+
+    Only call a diagnostic tool (e.g. m0009_1) when the task explicitly
+    requires diagnostic prediction or disease detection — not for routine
+    metadata lookup. Before selecting a diagnostic tool, confirm the
+    study's modality and body part matches what the tool's description says it applies to.
+    m0009_1 takes exam_uids as a list. Call it once, with every study
+    that needs a hemorrhage prediction. A later call is rejected.
+    Keep the m0009_1 tool output in tool_results exactly as returned.
+
+  expected_output: >
+    A structured and valid JSON containing:
+        - tool_results: one entry per tool call actually made. Each entry
+          states the tool name, the reasoning for invoking it, the study_uid
+          it applies to, and the tool's full output exactly as returned,
+          unrenamed and unabridged. Leave tool_results empty only if no tool
+          was needed at all.
+
+        Do not infer findings or tool_results a tool did not return.

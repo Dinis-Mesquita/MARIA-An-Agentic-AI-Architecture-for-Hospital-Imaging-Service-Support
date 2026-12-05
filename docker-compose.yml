@@ -1,0 +1,208 @@
+services:
+
+  orthanc:
+    image: orthancteam/orthanc
+    container_name: orthanc
+    restart: unless-stopped
+    #ports:
+      #- "127.0.0.1:4242:4242" #orthanc por DICOM
+      #- "127.0.0.1:8000:8042" # para UI e interacoes internas via dicomweb, conectar por ssh
+    environment:
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+    volumes:
+      - ./db:/var/lib/orthanc/db
+      - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+
+  redis:
+    image: redis:7-alpine
+    container_name: pacs-redis
+    restart: unless-stopped
+
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    container_name: pacs-auth
+    restart: unless-stopped
+    env_file: .env
+    #ports:  
+      #- "127.0.0.1:8008:8008" #tool conecta para fazer a mask
+    depends_on:
+      - redis
+    volumes:
+      - ./pacs_mask-proxy:/pacs_mask-proxy
+    environment:
+      PYTHONUNBUFFERED: "1" #sem buffer 
+
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.proxy
+    container_name: pacs-proxy
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "10.0.0.4:8042:8042" 
+    depends_on:
+      - orthanc
+      - redis
+    volumes:
+      - ./pacs_mask-proxy:/pacs_mask-proxy
+    environment:
+      PYTHONUNBUFFERED: "1"
+
+  agentic:
+    build:
+      context: .
+      dockerfile: Dockerfile.agentic
+    container_name: agentic_system
+    restart: unless-stopped
+    #gpus: all #so para aparecer no ui / voz
+    gpus:
+      - driver: nvidia
+        count: all
+        capabilities: [gpu]
+    ports:
+      - "10.0.0.4:8502:8502" 
+      #- "127.0.0.1:${VIEWER_A2A_PORT}:${VIEWER_A2A_PORT}" #viewer A2A
+      #- "127.0.0.1:${RETRIEVAL_A2A_PORT}:${RETRIEVAL_A2A_PORT}" #retrieval A2A
+      #- "127.0.0.1:${VISION_A2A_PORT}:${VISION_A2A_PORT}" #vision A2A
+      #- "127.0.0.1:${INFORMATION_A2A_PORT}:${INFORMATION_A2A_PORT}" #information A2A
+      #- "127.0.0.1:${RECOMMENDATION_A2A_PORT}:${RECOMMENDATION_A2A_PORT}" #recommendation A2A
+      #- "127.0.0.1:${DRAFT_REPORT_A2A_PORT}:${DRAFT_REPORT_A2A_PORT}" #draft report A2A
+      #- "127.0.0.1:${TRIAGE_A2A_PORT}:${TRIAGE_A2A_PORT}" #triage A2A
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway" #points to the host machine
+    #depends_on:
+      #- vllm
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./agentic_flow:/agentic
+
+      
+  #whisper:
+  #  image: fedirz/faster-whisper-server:latest-cuda
+  #  ports:
+  #    - "8009:8009"
+  #  environment:
+  #    WHISPER__MODEL: distil-large-v3
+  #    COMPUTE_TYPE: float16
+  #    UVICORN_PORT: "8009"
+  #  deploy:
+  #    resources:
+  #      reservations:
+  #        devices:
+  #          - driver: nvidia
+  #            count: 1
+  #            capabilities: [gpu]
+
+
+  pacs-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.pacs-mcp
+    container_name: pacs-mcp
+    restart: unless-stopped
+    depends_on:
+      - auth
+      - proxy
+    #ports:
+      #- "127.0.0.1:8100:8100"
+    volumes:
+      - ./pacs_mcp:/pacs_mcp
+
+    env_file: .env
+    environment:
+      PYTHONUNBUFFERED: "1"
+
+
+
+  vision-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.vision-mcp
+    container_name: vision-mcp
+    restart: unless-stopped
+    gpus:
+      - driver: nvidia
+        count: all
+        capabilities: [gpu]
+    depends_on:
+      - auth
+      - proxy
+    volumes:
+      - ./vision_mcp:/vision_mcp
+      - /vision_mcp/tools/head_ct_tool/m0009_1/head_ct_venv   
+    env_file: .env
+    environment:
+      PYTHONUNBUFFERED: "1"
+    #ports:
+      #- "127.0.0.1:8101:8101"
+
+
+  information-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.information-mcp
+    container_name: information-mcp
+    restart: unless-stopped
+    depends_on:
+      - neo4j
+      - qdrant
+    volumes:
+      - ./information_mcp:/information_mcp
+      - /information_mcp/tools/rag_ich_assistant_2/venv
+      - ./vision_mcp/tools/head_ct_tool/m0009_1/runtime_work:/vision_mcp/tools/head_ct_tool/m0009_1/runtime_work:ro 
+    environment:
+      PYTHONUNBUFFERED: "1"
+    env_file: .env
+    #ports:
+      #- "127.0.0.1:8102:8102"
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: neo4j
+    restart: unless-stopped
+    #env_file: .env
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+      NEO4J_PLUGINS: '["apoc"]'
+    ports:
+      - "10.0.0.4:7474:7474"  # browser UI, ssh tunnel to inspect the graph visually
+      - "10.0.0.4:7687:7687"  # bolt protocol, used by the driver
+    volumes:
+      - ./neo4j/data:/data
+      - ./neo4j/logs:/logs
+
+  qdrant: 
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    restart: unless-stopped
+    #ports:
+      #- "127.0.0.1:6333:6333"  # REST API
+      #- "127.0.0.1:6334:6334"  # gRPC, optional
+    volumes:
+      - ./qdrant/storage:/qdrant/storage
+
+  #vllm:
+  #  image: vllm/vllm-openai:latest
+  #  container_name: vllm
+  #  restart: unless-stopped
+  #  ports:
+  #    - "127.0.0.1:8000:8000"
+  #  volumes:
+  #    - ~/.cache/huggingface:/root/.cache/huggingface
+  #  ipc: host                                             #Bigger shared memory
+  #  gpus: all
+  #  command: >
+  #    Qwen/Qwen3-4B-Instruct-2507
+  #    --served-model-name manager
+  #    --max-model-len 4096
+  #    --gpu-memory-utilization 0.35
+  #    --attention-config.backend TRITON_ATTN
+  #    --port 8000
+  #    --max-num-seqs 2
+   #   --enable-auto-tool-choice
+   #   --tool-call-parser hermes

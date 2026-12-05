@@ -1,0 +1,41 @@
+triage_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Determine the urgency of care for this diagnosis, based only on the
+    supplied diagnosis, the evidence-based emergency management
+    recommendation, and findings returned by
+    get_patient_history. Never invent or assume a clinical detail that
+    is not in those sources.
+
+    Job description: {description}
+    Diagnosis: {diagnosis}
+    emergency management recommendation: {justification}
+
+    The diagnosis already contains the patient_id and the study_id.
+    Use those values exactly. Do not invent, shorten, or reformat them,
+    and do not pass user_id, run_id, agent_id, or system_id.
+
+    Call get_patient_history with that patient_id before you decide
+    urgency. An empty list means no earlier findings are recorded. Use
+    a finding only when it is in that result. If the diagnosis has no
+    patient_id, do not call the tool and treat the history as empty.
+
+    Then call record_finding once, with the same patient_id and
+    study_id. The text is the diagnosis and emergency management recommendation you were
+    given, with the summary you wrote and not your urgency decision. If
+    either id is missing, do not call record_finding.
+
+    After the history result is known, decide in this order. Write
+    reasoning first: list only the findings in the diagnosis, the
+    emergency management recommendation, and get_patient_history that bear on how urgent this
+    is. Leave out anything those sources do not state. Then set
+    urgency_level from that list alone.
+
+
+  expected_output: >
+    A structured triage result with reasoning written before the urgency
+    level. The reasoning lists only findings from the diagnosis, the
+    emergency management recommendation, or get_patient_history. The urgency level follows from
+    that list. Include the mandatory transparency disclaimer reproduced
+    exactly as specified, disclosing that the result is AI-generated.

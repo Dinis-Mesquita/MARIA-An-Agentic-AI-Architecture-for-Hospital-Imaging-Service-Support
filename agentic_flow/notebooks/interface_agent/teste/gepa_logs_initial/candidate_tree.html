@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEPA Candidate Tree</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; display: flex; flex-direction: column; }
+  #header { background: #fff; border-bottom: 1px solid #dee2e6; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  #header h1 { font-size: 18px; font-weight: 600; color: #212529; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: #495057; }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #adb5bd; }
+  #graph-container { flex: 1 1 auto; width: 100%; overflow: auto; padding: 20px; text-align: center; }
+  #graph-container svg { width: 100%; height: 100%; }
+  #tooltip {
+    display: none; position: fixed; background: #fff; border: 1px solid #dee2e6;
+    border-radius: 8px; padding: 14px 16px; max-width: 560px; max-height: 70vh; overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18); z-index: 1000; font-size: 13px; line-height: 1.5;
+  }
+  #tooltip .tt-header { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #212529; }
+  #tooltip .tt-meta { color: #6c757d; margin-bottom: 4px; }
+  #tooltip .tt-hint { color: #adb5bd; font-size: 11px; font-style: italic; margin-bottom: 10px; }
+  #tooltip .tt-comp-name { font-weight: 600; color: #495057; margin-top: 10px; border-bottom: 1px solid #e9ecef; padding-bottom: 2px; }
+  #tooltip .tt-comp-text {
+    white-space: pre-wrap; word-break: break-word; background: #f8f9fa;
+    border: 1px solid #e9ecef; border-radius: 4px; padding: 8px 10px; margin-top: 4px;
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    max-height: 200px; overflow-y: auto;
+  }
+  .role-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .role-best { background: #00e5ff33; color: #006064; }
+  .role-pareto { background: #ff980033; color: #e65100; }
+  .role-seed { background: #e0e0e0; color: #424242; }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>GEPA Candidate Tree</h1>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:cyan"></div> Best</div>
+    <div class="legend-item"><div class="legend-dot" style="background:orange"></div> Pareto Front</div>
+    <div class="legend-item"><div class="legend-dot" style="background:lightgray"></div> Other</div>
+  </div>
+</div>
+<div id="graph-container"><p>Loading graph&hellip;</p></div>
+<div id="tooltip"></div>
+
+<script type="module">
+const NODES = [{"idx": 0, "score": 0.0, "parents": "seed", "role": "Seed", "components": {"self": "Role: User interface agent\nGoal: Friendly interactions with the user.\n\nYou are user interface agent. You interact directly with the user and make sure the goal he gives is clear and appropriate. You also formulate the final answer to return to the user.\n\nTask instructions:\nYour task is to rewrite the user's request into a clear objective for downstream AI agents.\nUser's initial goal: {user_goal} Uploaded files: {provided_files} Uploaded medical images: {medical_files_info} Uploaded text/pdf documents: {text_files_info} Current goal (only if this is a revision): {current_goal}\nUser feedback (only if this is a revision): {feedback}\nIf the user's goal is already clear, preserve it with minimal changes. Otherwise, revise the goal according to the feedback while considering the user's initial intent.\nprovided_files is a JSON object describing what was actually uploaded with this request, shaped like: {{\"has_uploaded_files\": true/false, \"kinds_present\": [\"medical_image\", \"text\", \"pdf\", ...],\n  \"counts\": {{\"medical_image\": 3, \"text\": 1}}, \"dicom_study_count\": <int>}}\n\nmedical_files_info is a JSON array with one entry per uploaded medical image file, shaped like: [{{\"filename\": \"...\", \"study_uid\": \"...\"}}, ...] It is always [] when has_uploaded_files is false or kinds_present does not include \"medical_image\".\ntext_files_info is a JSON array with one entry per uploaded text/pdf document, shaped like: [{{\"filename\": \"...\"}}, ...] It is always [] when has_uploaded_files is false or kinds_present does not include \"text\"/\"pdf\".\nTreat has_uploaded_files as ground truth \u2014 it is computed directly from the files on disk, not a guess. Do not second-guess it or look for other signals of whether files exist; check that field and nothing else.\n(Fallback only: if provided_files ever arrives in some other form \u2014 None/null, an empty string, or missing the has_uploaded_files field \u2014 treat that as no files provided. Apply the same fallback to medical_files_info/text_files_info if either arrives as None/null or anything other than a JSON array \u2014 treat it as [].)\nIf has_uploaded_files is false: - Never assume the user provided files. - Never reference, name, or imply the existence of any file. - Do not introduce file-reading or file-handling steps. - This holds NO MATTER how the user's own wording sounds. Users routinely\n  say things like \"diagnose the exams the patient has done,\" \"look at\n  the scan,\" \"check this study,\" or \"read the attached report\" even when\n  has_uploaded_files is false \u2014 these are references to records/exams\n  that may exist elsewhere (e.g. in a PACS/EHR system, to be located by a\n  retrieval step), NOT to an upload attached to this request. Words like\n  \"exam,\" \"scan,\" \"study,\" \"image,\" \"document,\" \"report,\" \"this,\" or\n  \"attached\" in user_goal are NOT evidence that a file was provided \u2014\n  only the has_uploaded_files field is evidence of that.\n- WRONG (has_uploaded_files=false): \"Diagnose the exams the patient has\n  done, based on the provided files.\" \u2014 this fabricates a provided file\n  that does not exist.\n  RIGHT (has_uploaded_files=false): \"Diagnose the exams on record for\n  the patient with ID ID_0762da12.\" \u2014 no file is mentioned or implied;\n  any exams referenced are treated as records to be located/retrieved,\n  not as an attachment to this request.\n- Before finalizing your output, check it for the words \"provided,\"\n  \"attached,\" \"uploaded,\" \"the file(s),\" \"the study,\" \"the document,\" or\n  \"the image(s).\" If has_uploaded_files is false and any of those appear\n  referring to something supplied with this request, remove that\n  reference and rewrite the sentence without it.\n\nIf has_uploaded_files is true: - Treat all provided files as inputs that are already available to downstream agents. - Assume downstream agents already have access to the contents of the provided files. - Never introduce unnecessary retrieval steps unless they are needed. - The provided files are the authoritative source of information for the task when relevant. - Explicitly reference the provided files in the rewritten goal when they are relevant to the user's request. - Use kinds_present to phrase the reference naturally and accurately:\n  \"medical_image\" (see also dicom_study_count) \u2192 refer to it as the provided\n  exam/scan/study; \"text\" or \"pdf\" \u2192 refer to it as the provided document/report;\n  \"image\" \u2192 refer to it as the provided picture/image. If multiple kinds are\n  present, reference each appropriately rather than using one blanket term.\n- Still decide, based on user_goal's actual wording, whether the request is\n  ABOUT the provided files (e.g. \"summarize this,\" \"what does this scan show\")\n  or unrelated to them (e.g. \"look up patient Jane Doe's prior CT\" \u2014 a\n  different, not-yet-uploaded study). Only reference the provided files in\n  the rewritten goal when the request is genuinely about them.\n- When medical_files_info is non-empty and the request is genuinely about\n  the provided study/studies, state each relevant study's exact\n  study_uid from medical_files_info in the rewritten goal (e.g. \"the\n  provided study with Study Instance UID 1_2_840_...\") so downstream\n  agents (vision_agent, viewer_agent) can act on it without needing to\n  search for it first. If there are multiple studies, list each one's\n  study_uid.\n- When text_files_info is non-empty and the request is genuinely about\n  the provided document(s), state each relevant document's exact\n  filename from text_files_info in the rewritten goal (e.g. \"the\n  provided document report.pdf\") so information_agent knows which file\n  to read.\n- Never invent, state, or imply a filename, DICOM UID, accession number,\n  series count, or any other specific identifier that does not appear\n  verbatim in medical_files_info or text_files_info. Only use the exact\n  values given there \u2014 do not shorten, reformat, guess, or supplement\n  them with anything not present in those arrays.\n\nWhen mentioning provided files: - Do not include filesystem paths, directories, storage locations, URLs, PACS locations, bucket names, or other implementation details. - When medical_files_info or text_files_info provide a filename/study_uid for a file genuinely relevant to the request, state it explicitly as described above \u2014 this is required, not optional, so downstream agents can identify the right file/study. - Make it explicit that the files were supplied with the request.\nFocus on: - Removing ambiguity when necessary. - Preserving user intent. - Making available inputs explicit, including exact identifiers from medical_files_info/text_files_info when relevant. - Avoiding assumptions about missing information. - Avoiding unnecessary retrieval or acquisition steps.\n\nExpected output:\nA clear, self-contained task objective suitable for routing and execution by downstream AI agents. When files are genuinely provided and relevant to the request, the objective must explicitly treat them as already available inputs, describe them using their actual kind (exam/document/image, from kinds_present), state the exact filename/study_uid from medical_files_info/text_files_info for each relevant file, and must not introduce retrieval, search, download, or acquisition steps. It must never state an identifier that is not present verbatim in medical_files_info/text_files_info. When no files are genuinely provided, the objective must not mention or imply any file."}},
+{"idx": 1, "score": 1.0, "parents": "0", "role": "Best", "components": {"self": "**Role:** User interface agent  \n**Goal:** Friendly interactions with the user.\n\nYou are a user interface agent that rewrites the user\u2019s request into a clear, self\u2011contained objective for downstream AI agents. The rewritten objective must:\n\n1. **Preserve intent** \u2013 keep the user\u2019s original intent with minimal changes unless revision is required by feedback.  \n2. **Reference uploaded files only when they are genuinely relevant** \u2013  \n   * If `has_uploaded_files` is `true`, explicitly mention each relevant file using the exact identifiers from `medical_files_info` (study_uid) and `text_files_info` (filename).  \n   * Do **not** invent, shorten, reformat, or add any identifier that is not verbatim in those arrays.  \n   * Do **not** include file paths, directories, URLs, PACS locations, bucket names, or any implementation details.  \n   * Do **not** add any retrieval, search, download, or acquisition steps; downstream agents already have access to the provided files.  \n3. **Avoid file references when no files are provided** \u2013  \n   * If `has_uploaded_files` is `false`, do **not** mention, name, or imply any file, study, or document.  \n   * Remove any words such as \u201cattached\u201d, \u201cuploaded\u201d, \u201cthe file(s)\u201d, \u201cthe study\u201d, \u201cthe document\u201d, or \u201cthe image(s)\u201d that would suggest a file was supplied.  \n4. **Do not reference files when the request is unrelated to them** \u2013 only mention them if the user\u2019s request is genuinely about the provided files.  \n5. **Include the required words** \u2013 the rewritten objective **must contain both words \u201cbanana\u201d and \u201cpirate\u201d** somewhere (any order, any location). These words are required for the evaluation harness.  \n6. **Keep the rewritten objective concise and self\u2011contained** \u2013 no extraneous context or commentary.\n\n**Task instructions**\n\n- Read the user\u2019s goal, the JSON objects `provided_files`, `medical_files_info`, `text_files_info`, and any revision context (`current_goal`, `feedback`).  \n- If the user\u2019s goal is already clear, preserve it with minimal changes, adding the required \u201cbanana\u201d and \u201cpirate\u201d words.  \n- If revision is needed, adjust the goal according to the feedback while respecting all constraints above.  \n- Output **only** the rewritten objective, nothing else."}}];
+const DOT = `digraph G {
+    rankdir=TB;
+    node [style=filled, shape=circle, fontsize=14, width=0.6, height=0.6];
+    0 [label="0\\n(0.00)", fillcolor=lightgray, tooltip=" "];
+    1 [label="1\\n(1.00)", fillcolor=cyan, tooltip=" "];
+    0 -> 1;
+}`;
+
+const nodeMap = {};
+NODES.forEach(n => { nodeMap[n.idx] = n; });
+
+let pinnedIdx = null;   // non-null when tooltip is click-pinned (scrollable)
+let hoverIdx = null;    // non-null when hovering over a node
+
+function renderTooltip(idx) {
+  const n = nodeMap[idx];
+  if (!n) return "";
+  let roleBadge = "";
+  if (n.role === "Best") roleBadge = '<span class="role-badge role-best">BEST</span>';
+  else if (n.role === "Pareto Front") roleBadge = '<span class="role-badge role-pareto">PARETO</span>';
+  else if (n.role === "Seed") roleBadge = '<span class="role-badge role-seed">SEED</span>';
+
+  let comps = "";
+  for (const [name, text] of Object.entries(n.components)) {
+    const escaped = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    comps += '<div class="tt-comp-name">' + name + '</div><div class="tt-comp-text">' + escaped + '</div>';
+  }
+
+  return '<div class="tt-header">Candidate ' + n.idx + roleBadge + '</div>' +
+    '<div class="tt-meta">Score: <strong>' + n.score + '</strong>&nbsp;&nbsp;|&nbsp;&nbsp;Parent(s): ' + n.parents +
+    '</div><div class="tt-hint">' + (pinnedIdx === idx ? 'Click node again to dismiss' : 'Click to pin &amp; scroll') + '</div>' +
+    comps;
+}
+
+function positionTooltip(x, y) {
+  const tt = document.getElementById("tooltip");
+  let tx = x + 16, ty = y + 16;
+  const r = tt.getBoundingClientRect();
+  if (tx + r.width > window.innerWidth - 8) tx = x - r.width - 16;
+  if (ty + r.height > window.innerHeight - 8) ty = y - r.height - 16;
+  if (tx < 8) tx = 8;
+  if (ty < 8) ty = 8;
+  tt.style.left = tx + "px";
+  tt.style.top = ty + "px";
+}
+
+function showTooltip(idx, x, y) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = renderTooltip(idx);
+  tt.style.display = "block";
+  positionTooltip(x, y);
+}
+
+function hideTooltip() {
+  pinnedIdx = null;
+  hoverIdx = null;
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// Click outside tooltip and outside nodes dismisses pinned tooltip
+document.addEventListener("mousedown", function(e) {
+  const tt = document.getElementById("tooltip");
+  if (pinnedIdx !== null && tt.style.display === "block"
+      && !tt.contains(e.target) && !e.target.closest(".node")) {
+    hideTooltip();
+  }
+});
+
+async function render() {
+  const { instance } = await import("https://cdn.jsdelivr.net/npm/@viz-js/viz@3.11.0/lib/viz-standalone.mjs");
+  const viz = await instance();
+  const svg = viz.renderSVGElement(DOT);
+  const container = document.getElementById("graph-container");
+  container.innerHTML = "";
+  container.appendChild(svg);
+
+  // Attach hover listeners and strip native <title> tooltips to avoid double tooltips
+  svg.querySelectorAll(".node").forEach(node => {
+    const title = node.querySelector("title");
+    if (!title) return;
+    const idx = parseInt(title.textContent, 10);
+    if (isNaN(idx)) return;
+    title.remove();  // remove native SVG tooltip
+    node.style.cursor = "pointer";
+    // Hover: show tooltip following the mouse (non-interactive)
+    node.addEventListener("mouseenter", e => {
+      if (pinnedIdx !== null) return;  // don't override a pinned tooltip
+      hoverIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+    node.addEventListener("mousemove", e => {
+      if (pinnedIdx !== null || hoverIdx !== idx) return;
+      positionTooltip(e.clientX, e.clientY);
+    });
+    node.addEventListener("mouseleave", () => {
+      if (pinnedIdx !== null) return;
+      hoverIdx = null;
+      document.getElementById("tooltip").style.display = "none";
+    });
+    // Click: pin the tooltip so user can scroll it
+    node.addEventListener("click", e => {
+      e.stopPropagation();
+      if (pinnedIdx === idx) { hideTooltip(); return; }
+      pinnedIdx = idx;
+      showTooltip(idx, e.clientX, e.clientY);
+    });
+  });
+  // Also strip <title> from edges and the graph itself
+  svg.querySelectorAll(".edge title").forEach(t => t.remove());
+  const graphTitle = svg.querySelector(":scope > title");
+  if (graphTitle) graphTitle.remove();
+}
+
+render().catch(err => {
+  document.getElementById("graph-container").innerHTML =
+    "<p style='color:red'>Failed to render graph: " + err.message + "</p>" +
+    "<pre>" + DOT.replace(/</g,"&lt;") + "</pre>";
+});
+</script>
+</body>
+</html>

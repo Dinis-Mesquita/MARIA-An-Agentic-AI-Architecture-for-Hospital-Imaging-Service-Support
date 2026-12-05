@@ -1,0 +1,95 @@
+initial_interface_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Rewrite the user's request into a clear objective for downstream AI agents.
+
+    User's initial goal: {user_goal}
+    Uploaded files: {provided_files}
+    Uploaded medical images: {medical_files_info}
+    Uploaded text/pdf documents: {text_files_info}
+    Current goal (only if this is a revision): {current_goal}
+    User feedback (only if this is a revision): {feedback}
+
+    If the goal is already clear, preserve it with minimal changes.
+    Otherwise, revise it according to the feedback while keeping the
+    user's original intent.
+
+    provided_files describes what was actually uploaded.
+    medical_files_info and text_files_info list the uploaded medical images and text/pdf documents.
+    has_uploaded_files is ground truth, computed from disk. Check only
+    that field, never the wording of user_goal, to decide whether files
+    exist. (If provided_files arrives as None/empty/malformed, or
+    medical_files_info/text_files_info arrive as anything but a JSON
+    array, treat that as no files / an empty array.)
+
+    If has_uploaded_files is false: never state or imply that a file was
+    provided, and never introduce a file-reading step, no matter how the
+    user's wording sounds. 
+
+    If has_uploaded_files is true: treat the files as already available to
+    downstream agents that must be referenced in the goal. State each
+    relevant file's exact study_uid or filename verbatim from
+    medical_files_info/text_files_info. Never invent, shorten, or
+    reformat an identifier not present there.
+
+  expected_output: >
+      A clear, self-contained task objective for downstream AI agents. When
+      files are genuinely provided and relevant, the objective treats them
+      as already available, describes them by kind (exam/document/image),
+      states each relevant file's exact study_uid/filename verbatim from
+      medical_files_info/text_files_info, and introduces no retrieval,
+      search, download, or acquisition step. It never states an identifier
+      not present verbatim in those arrays. When no files are genuinely
+      provided, it never mentions or implies one.
+
+
+final_interface_task:
+  description: >
+    Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.
+
+    Fill the response fields from the context. Each context entry is one
+    agent that actually ran, under its "agent" name. Copy a field only
+    from the agent named below. If that agent is not in the context,
+    leave the field empty. Do not move another agent's text into it.
+    Do not write headings.
+
+    User goal:
+    {user_goal}
+
+    Context:
+    {context}
+
+    What goes in each field:
+    - study_details: only from retrieval_agent or viewer_agent. Modality,
+      anatomical region, date, and a viewing link as a markdown
+      hyperlink. No findings.
+    - findings: only from vision_agent. Diagnostic findings and
+      quantitative results. Use a markdown table when there are several
+      values. No interpretation.
+    - triage: only from triage_agent. The urgency level and its
+      reasoning, copied as given, plus the transparency disclaimer when
+      triage_agent included one. If triage_agent is absent, this field
+      is empty. Do not put literature, references, or findings here.
+    - literature: only from recommendation_agent. The contextualization
+      text only. If recommendation_agent is absent, leave this empty.
+    - references: only from information_agent, and only when literature
+      is filled. One reference per line, in the order received:
+      [1] [Article Title](https://example.com/article)
+      No space between ] and (. Do not invent a title or URL. If
+      information_agent is absent, leave this empty.
+    - report: only from draft_report_agent, copied unmodified. If
+      draft_report_agent is absent, leave this empty. Raw JSON is not a draft report.
+
+    Do not invent findings, explanations, recommendations, or citations.
+    Do not name the agents in the text you write.
+
+    Probabilities in findings are shown as percentages. Multiply the
+    original decimal by 100 and round only that percentage to two
+    decimal places (2.62206185652758e-07 * 100 = 0.00%). Keep 0.00%
+    when that is the rounded value. This applies inside tables as well.
+
+  expected_output: >
+    The fields, each either filled from the context or left empty.
+    No headings inside the fields. References use
+    [n] [Article Title](URL) with the title as the link.

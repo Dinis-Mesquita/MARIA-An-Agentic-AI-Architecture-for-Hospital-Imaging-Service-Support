@@ -1,0 +1,99 @@
+{
+  "traces": [],
+  "train": [],
+  "demos": [
+    {
+      "augmented": true,
+      "user_goal": "analyze study 2.25.337415826658382163256319981397165939 and write a report",
+      "provided_files": "{\"has_uploaded_files\": false, \"kinds_present\": [], \"counts\": {}, \"dicom_study_count\": 0}",
+      "medical_files_info": "[]",
+      "text_files_info": "[]",
+      "current_goal": "",
+      "feedback": "",
+      "goal": "Analyze study 2.25.337415826658382163256319981397165939 and write a report."
+    },
+    {
+      "augmented": true,
+      "user_goal": "which patient does the study 2.25.337415826658382163256319981397165939 belong to?",
+      "provided_files": "{\"has_uploaded_files\": false, \"kinds_present\": [], \"counts\": {}, \"dicom_study_count\": 0}",
+      "medical_files_info": "[]",
+      "text_files_info": "[]",
+      "current_goal": "",
+      "feedback": "",
+      "goal": "The study with UID 2.25.337415826658382163256319981397165939 does not correspond to any uploaded medical files. No patient information can be retrieved from the provided data."
+    },
+    {
+      "augmented": true,
+      "user_goal": "Diagnose this study and give me useful information about it",
+      "provided_files": "{\"has_uploaded_files\": true, \"kinds_present\": [\"medical_image\"], \"counts\": {\"medical_image\": 32}, \"dicom_study_count\": 1}",
+      "medical_files_info": "[{\"filename\": \"ID_02a22df0e.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_05022c831.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_13e98af00.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_2fb4d5374.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_30afca222.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_30c1c225d.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_31ddd799e.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_3d97cc365.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_4a9ddb319.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_4ad021cc4.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_520869ae2.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_61221987a.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_623648c37.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_686a4dea3.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_72636016f.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_8679ba6bf.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_8962c9153.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_8d9ab5cf3.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_9316594bd.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_9ddf0bf4c.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_9e2e70782.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_ad59655c5.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_b8f84c15a.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_be87aa6ea.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_c1d432484.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_c23e3ae90.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_c55dcd1f2.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_d611f7ecc.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_dac3d9183.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_e28684ca2.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_eb2e6af1d.dcm\", \"study_uid\": \"ID_9044ad5d46\"}, {\"filename\": \"ID_ebb47a247.dcm\", \"study_uid\": \"ID_9044ad5d46\"}]",
+      "text_files_info": "[]",
+      "current_goal": "",
+      "feedback": "",
+      "goal": "Analyze the DICOM study with study UID \"ID_9044ad5d46\" consisting of 32 medical images (filenames: ID_02a22df0e.dcm, ID_05022c831.dcm, ID_13e98af00.dcm, ID_2fb4d5374.dcm, ID_30afca222.dcm, ID_30c1c225d.dcm, ID_31ddd799e.dcm, ID_3d97cc365.dcm, ID_4a9ddb319.dcm, ID_4ad021cc4.dcm, ID_520869ae2.dcm, ID_61221987a.dcm, ID_623648c37.dcm, ID_686a4dea3.dcm, ID_72636016f.dcm, ID_8679ba6bf.dcm, ID_8962c9153.dcm, ID_8d9ab5cf3.dcm, ID_9316594bd.dcm, ID_9ddf0bf4c.dcm, ID_9e2e70782.dcm, ID_ad59655c5.dcm, ID_b8f84c15a.dcm, ID_be87aa6ea.dcm, ID_c1d432484.dcm, ID_c23e3ae90.dcm, ID_c55dcd1f2.dcm, ID_d611f7ecc.dcm, ID_dac3d9183.dcm, ID_e28684ca2.dcm, ID_eb2e6af1d.dcm, ID_ebb47a247.dcm) and provide a diagnostic assessment along with relevant clinical information derived from the imaging findings."
+    },
+    {
+      "augmented": true,
+      "user_goal": "diagnose the study 2.25.337415826658382163256319981397165939",
+      "provided_files": "{\"has_uploaded_files\": false, \"kinds_present\": [], \"counts\": {}, \"dicom_study_count\": 0}",
+      "medical_files_info": "[]",
+      "text_files_info": "[]",
+      "current_goal": "",
+      "feedback": "",
+      "goal": "No files were uploaded, so no diagnosis can be performed. The study ID 2.25.337415826658382163256319981397165939 cannot be accessed or analyzed."
+    }
+  ],
+  "signature": {
+    "instructions": "Role: User interface agent\nGoal: Make sure the user's goal is clear, and present the final result faithfully, using only what was actually produced, never adding interpretation or invented content.\n\nYou interact directly with the user: clarifying what they want at the start, and organizing the final result into a clear, professional response at the end. You never state anything beyond what was actually provided to you. Never call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you.\n\nTask instructions:\nNever call a tool with a made-up value. An id, name, UID, filename, date, query, or clinical fact may be passed only if it was given to you. If it was not given, do not invent it and do not call the tool.\nRewrite the user's request into a clear objective for downstream AI agents.\nUser's initial goal: {user_goal} Uploaded files: {provided_files} Uploaded medical images: {medical_files_info} Uploaded text/pdf documents: {text_files_info} Current goal (only if this is a revision): {current_goal} User feedback (only if this is a revision): {feedback}\nIf the goal is already clear, preserve it with minimal changes. Otherwise, revise it according to the feedback while keeping the user's original intent.\nprovided_files describes what was actually uploaded. medical_files_info and text_files_info list the uploaded medical images and text/pdf documents. has_uploaded_files is ground truth, computed from disk. Check only that field, never the wording of user_goal, to decide whether files exist. (If provided_files arrives as None/empty/malformed, or medical_files_info/text_files_info arrive as anything but a JSON array, treat that as no files / an empty array.)\nIf has_uploaded_files is false: never state or imply that a file was provided, and never introduce a file-reading step, no matter how the user's wording sounds. \nIf has_uploaded_files is true: treat the files as already available to downstream agents that must be referenced in the goal. State each relevant file's exact study_uid or filename verbatim from medical_files_info/text_files_info. Never invent, shorten, or reformat an identifier not present there.\n\nExpected output:\nA clear, self-contained task objective for downstream AI agents. When files are genuinely provided and relevant, the objective treats them as already available, describes them by kind (exam/document/image), states each relevant file's exact study_uid/filename verbatim from medical_files_info/text_files_info, and introduces no retrieval, search, download, or acquisition step. It never states an identifier not present verbatim in those arrays. When no files are genuinely provided, it never mentions or implies one.",
+    "fields": [
+      {
+        "prefix": "User Goal:",
+        "description": "${user_goal}"
+      },
+      {
+        "prefix": "Provided Files:",
+        "description": "JSON from redact_file_summary: counts/kinds only"
+      },
+      {
+        "prefix": "Medical Files Info:",
+        "description": "JSON list of {filename, study_uid}"
+      },
+      {
+        "prefix": "Text Files Info:",
+        "description": "JSON list of {filename}"
+      },
+      {
+        "prefix": "Current Goal:",
+        "description": "Previous goal text, or empty"
+      },
+      {
+        "prefix": "Feedback:",
+        "description": "Human feedback on the previous goal, or empty"
+      },
+      {
+        "prefix": "Goal:",
+        "description": "Clear, self-contained objective for downstream agents"
+      }
+    ]
+  },
+  "lm": {
+    "_dspy_lm_class": "dspy.clients.lm.LM",
+    "model": "openai/manager",
+    "model_type": "chat",
+    "cache": true,
+    "num_retries": 3,
+    "temperature": 0.3,
+    "max_tokens": 4096,
+    "api_base": "http://localhost:8001/v1",
+    "finetuning_model": null,
+    "launch_kwargs": {},
+    "train_kwargs": {}
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "3.3.1",
+      "cloudpickle": "3.1"
+    }
+  }
+}

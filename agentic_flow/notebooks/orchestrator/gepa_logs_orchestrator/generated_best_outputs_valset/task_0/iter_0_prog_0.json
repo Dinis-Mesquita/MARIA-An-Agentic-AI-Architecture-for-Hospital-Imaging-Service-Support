@@ -1,0 +1,6 @@
+{
+    "steps": [
+        "PlanStep(assigned_agent='information_agent', description=\"Read and extract key information from the uploaded PDF document 'Identification of Hemorrhage and Infarct Lesions.pdf'.\", reason='The document is provided and must be processed to extract relevant content for synthesis.')",
+        "PlanStep(assigned_agent='explanation_agent', description=\"Synthesize the information extracted from 'Identification of Hemorrhage and Infarct Lesions.pdf' into a clear, clinically relevant explanation of hemorrhage and infarct lesion identification.\", reason='The goal requires synthesis of the provided document, which explanation_agent is designed to perform.')"
+    ]
+}

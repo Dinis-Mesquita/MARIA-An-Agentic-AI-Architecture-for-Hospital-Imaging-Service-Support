@@ -1,0 +1,48 @@
+FROM python:3.10-slim
+
+WORKDIR /agentic
+EXPOSE 8501
+#EXPOSE 8502
+#EXPOSE 8503
+#EXPOSE 8504
+#EXPOSE 8505
+#EXPOSE 8506
+#EXPOSE 8507
+#EXPOSE 8508
+
+#RUN apt-get update && apt-get install -y \
+#    build-essential \
+#    curl \
+#    libgl1 \
+#    libglib2.0-0 \
+#    && rm -rf /var/lib/apt/lists/*
+
+COPY agentic_requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir torch==2.6.0+cu124 torchvision==0.21.0+cu124 torchaudio==2.6.0+cu124 --index-url https://download.pytorch.org/whl/cu124 \
+    && pip install --no-cache-dir -r agentic_requirements.txt
+
+
+#COPY agentic_flow/src/agentic_flow/tools/head_ct_tool/m0009_1/requirements.txt \
+#     /agentic/src/agentic_flow/tools/head_ct_tool/m0009_1/requirements.txt
+
+#RUN python3 -m venv /agentic/src/agentic_flow/tools/head_ct_tool/m0009_1/head_ct_venv && \
+#    /agentic/src/agentic_flow/tools/head_ct_tool/m0009_1/head_ct_venv/bin/pip install -r \
+#    /agentic/src/agentic_flow/tools/head_ct_tool/m0009_1/requirements.txt
+
+#COPY agentic_flow/src/agentic_flow/tools/rag_ich_assistant/requirements.txt \
+#     /agentic/src/agentic_flow/tools/rag_ich_assistant/requirements.txt
+
+#RUN python3 -m venv /agentic/src/agentic_flow/tools/rag_ich_assistant/venv && \
+#    /agentic/src/agentic_flow/tools/rag_ich_assistant/venv/bin/pip install -r \
+#    /agentic/src/agentic_flow/tools/rag_ich_assistant/requirements.txt
+
+#CMD ["streamlit", "run", "src/agentic_flow/app.py", \
+#"--server.port=8501", \
+#"--server.address=0.0.0.0", \
+#"--server.enableCORS=false", \
+#"--server.enableXsrfProtection=false", \
+#"--server.enableWebsocketCompression=false", \
+#"--server.headless=true"]
+
+CMD ["python", "src/agentic_flow/serve.py"]

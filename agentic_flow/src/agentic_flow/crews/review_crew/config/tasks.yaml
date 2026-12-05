@@ -1,0 +1,148 @@
+draft_report_review_task:
+  description: >
+    You are checking a draft report against its only two sources.
+
+    - Draft report to be reviewed: {report}
+    - Diagnosis: {diagnosis}
+    - Job description: {description}
+
+    The diagnosis and the job description are the only facts about this
+    patient. Literature, typical values, and text that was filled into a
+    blank are not facts unless those sources state them. Label text and
+    units that were already in the template are wording, not findings.
+
+    Check the draft report line by line, following its nested sections.
+    Not having the information does not mean normal.
+
+    A line copied from the template has fixed wording and a blank. The
+    fixed wording includes labels and units. Fail only what was written
+    into a blank.
+
+    Do not hang on details such as having 'Epidural hemorrhage' instead of just 'Epidural'
+
+    Fail when any of these is true:
+    - The draft report contains HTML.
+    - One HTML paragraph was split across lines, so a unit or the rest
+      of its sentence sits on its own line.
+    - A blank states anything the diagnosis and the job description do
+      not state. This includes an age, a sex, a dose, a volume, a
+      measurement, a normal or negative finding (for example "no mass
+      effect", "maintained", "clear", "normal", "none"), an input's
+      value or name, one option written alone when the diagnosis does
+      not state it and it is not inside a " / " list, a template preset
+      on an input written without (default: ...), a risk statement, a
+      recommendation, or another patient's history.
+    - A positive finding written in the diagnosis is absent from the
+      draft report.
+    - A finding is written under an incorrect field.
+
+    Do not fail for any of these:
+    - _____ where an input or textarea has no stated value and no preset.
+    - _____ (default: ...) when that text is the input value or the
+      textarea text, and the diagnosis does not state a replacement.
+    - A choice written as every option separated by " / ", with no
+      default mark, when the diagnosis states none of them.
+    - Label text and units kept on the same line as _____ or that list.
+    - Nested headings that follow the template.
+    - A rounded probability that is written in the diagnosis.
+
+    On fail, write one issue per broken line. Name its place in the tree.
+    The correction must change the line. If the line already contains the
+    words you would write, do not write an issue. Never say to replace a
+    phrase with the same phrase. The new text is one short phrase from
+    the diagnosis, never the diagnosis object, never tool output, and
+    never JSON. If a blank has text the diagnosis does not state, say to
+    replace that text with _____ for an input with no preset, or _____
+    (default: the template preset) when an input or textarea had one, or
+    with every option separated by " / " for a choice, and keep the
+    labels. If a unit or the rest of the sentence was moved to its own
+    line, say to put it back on the paragraph's line. If a positive
+    finding is missing, name the blank and the short phrase from the
+    diagnosis that belongs there.
+
+
+  expected_output: >
+    assessment "pass" or "fail". On fail, one issue per broken field,
+    naming its place in the tree. A missing positive finding uses words
+    from the diagnosis. On pass, an empty issues list.
+
+
+recommendation_review_task:
+  description: >
+    Recommendation: {justification}
+    Retrieved information (numbered abstracts with their evidence): {information}
+    Diagnosis: {diagnosis}
+
+    The text must be built from the numbered items. A sentence that does
+    not end with the reference_number of the item whose evidence states it
+    is a failure. An uncited paragraph is a fail, not a pass. One sentence
+    is a fail when other items also state a treatment, outcome, caution,
+    disposition, imaging point, or limitation. Pass only when every such
+    point in the items has a sentence, and every sentence ends with the
+    reference_number of the item that states it.
+
+    Review one sentence at a time. For each sentence, apply the steps in
+    order. The first step it fails is its failure.
+
+    Step 1, citation. The sentence itself must end with its own bracketed
+    reference number, and that number must exist in the retrieved
+    information. A citation placed after a different sentence or after a
+    group of sentences does not count. A missing number, or a number that
+    is not in the retrieved information, fails the sentence. The only
+    sentence allowed without a bracket is: "No evidence-based emergency
+    management recommendation was available from the provided abstracts."
+
+    Step 2, split into claims. Break the sentence into its separate
+    claims. Every distinct fact, number, condition, comparison, and
+    qualifier is its own claim.
+
+    Step 3, find the support. The sentence must be a treatment, an outcome,
+    a caution, a disposition, an imaging point, or a limitation stated in
+    the cited item. For each part of it, copy the exact words from that
+    item's evidence. If any part has no copyable support, the sentence
+    fails, even if it sounds correct. A gloss the evidence does not state,
+    such as a call for intervention the item never makes, fails. A grouped
+    citation is allowed only when every listed item states the point.
+
+    Step 4, match the scope. The sentence must describe the same thing the
+    evidence describes. Compare these between the sentence and the
+    evidence:
+      - who or what was studied (population, condition, anatomical site)
+      - what was compared, and in which direction
+      - what outcome was measured
+      - how strong or certain the finding is, including any limitation or
+        caution the evidence states about its own findings
+    The sentence fails if it narrows, widens, or changes any of these, or
+    if it drops a number or a limitation that the evidence states. It
+    fails if it renames the site, such as calling a spinal finding
+    intracranial.
+
+    Step 5, whose finding it is. The sentence fails if it presents the
+    cited item as a finding about this patient, this case, this study, or
+    this draft report. It does not fail only because the item's site differs
+    from the diagnosis. The sentence must keep the site the evidence names.
+
+    Step 6, coverage. An item fails the recommendation when its evidence
+    states a treatment, outcome, caution, disposition, imaging point, or
+    limitation, and no sentence ends with that item's reference_number.
+    One sentence for the first item is a failure when later items also
+    state such a point. The correction is to add the missing sentences,
+    using each item's words and ending each with its reference_number.
+
+    Plausible is not supported. Do not use your own knowledge to decide
+    that a claim is correct.
+
+    For each failed sentence, write one issue: quote the sentence as the
+    location, name the failed step, and say which claim failed. The
+    correction is to reword it to what that item's evidence says. For each
+    item that states a point and has no sentence, write one issue whose
+    location is that reference_number, and the correction is to add the
+    missing sentences from that item. A recommendation that stops after
+    one sentence is a fail when later items also state a point. If every
+    point is cited, the assessment is pass and the issues list is empty.
+
+  expected_output: >
+    assessment "pass" or "fail". On fail, one issue per failed sentence or
+    per applicable item that was not cited, naming the failed step and the
+    claim or missing reference_number, with the correction. On pass, an
+    empty issues list.

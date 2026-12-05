@@ -1,0 +1,13 @@
+FROM python:3.10-slim 
+#Começa a partir de uma imagem de python linux
+
+WORKDIR /pacs_mask-proxy
+#Caminhos dentro da diretoria do container
+
+#copia o ficheiro requirements.txt para o diretorio de trabalho
+COPY ./pacs_mask-proxy/mask-proxy_requirements.txt .
+#instala as dependencias
+RUN pip install --no-cache-dir -r mask-proxy_requirements.txt
+
+#inicia o servidor uvicorn com o ficheiro auth_service.py
+CMD ["uvicorn", "auth_service:app", "--host", "0.0.0.0", "--port", "8008"]

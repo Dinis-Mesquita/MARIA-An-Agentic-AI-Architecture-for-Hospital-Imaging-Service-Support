@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+lib/
+venv/
+.venv/
+vllm_venv/
+audit_logs/
+**/credentials.json
+*.log
