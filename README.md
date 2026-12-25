@@ -15,6 +15,9 @@ A clinician describes what they need in plain language (text or audio), and can 
 >
 > *The intracranial-hemorrhage model and the literature-retrieval system are not in this repository yet. Their source will be added after publication.
 
+
+
+
 ## Contents
 
 - [Design principles](#design-principles)
@@ -118,7 +121,7 @@ Guardrails are Pydantic validation of every output, identifier fields (user, run
 | **Orthanc** | The PACS (a simulated hospital PACS), with DICOM and DICOMweb. |
 | **Qdrant** | Vector database for clinical knowledge. Documents are loaded with the `ingest_knowledge` script (800-character chunks with 150-character overlap, embedded with `bge-small-en-v1.5`). Search returns the five best passages with source and similarity score. |
 | **Neo4j** | Knowledge graph of Patient → Study → Finding, forming a timeline. Agents use only fixed graph operations (no LLM-written Cypher), and identifiers are passed through unchanged. |
-| **Weasis** | The DICOM viewer, run on the clinician's machine and connected to the PACS through the proxy. |
+
 
 ## Security and privacy
 
@@ -174,6 +177,8 @@ See the [vLLM](https://docs.vllm.ai/en/latest/getting_started/quickstart/) and [
 
 ## Run the application
 
+
+
 The language model and the speech-to-text model must already be running. You need Docker, and an NVIDIA GPU for the vision service.
 
 From the repository root:
@@ -182,8 +187,15 @@ From the repository root:
 docker compose up --build
 ```
 
-Sign in with a username from `agentic_flow/src/agentic_flow/credentials.json`. The MCP servers, auth, Orthanc, Redis, and Qdrant stay on the Compose 
-network.
+Sign in with a username from `agentic_flow/src/agentic_flow/credentials.json`. The MCP servers, auth, Orthanc, Redis, and Qdrant stay on the Compose network.
+
+
+MARIA provides a split-pane Streamlit interface with a conversation panel on the left (supporting text, audio, and file uploads) and a live **Flow Execution** panel on the right showing active agents, MCP tool calls and guardrail feedback.
+
+<p align="center">
+  <img src="interface_exec.PNG" alt="MARIA interface showing a live PACS query and the agent execution panel" width="90%">
+</p>
+
 Example requests, using one demonstration study:
 
 - "Diagnose the study `2.25.337415826658382163256319981397165939` and provide relevant medical information and a draft report."
