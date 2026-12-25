@@ -190,7 +190,7 @@ docker compose up --build
 Sign in with a username from `agentic_flow/src/agentic_flow/credentials.json`. The MCP servers, auth, Orthanc, Redis, and Qdrant stay on the Compose network.
 
 
-MARIA provides a split-pane Streamlit interface with a conversation panel on the left (supporting text, audio, and file uploads) and a live **Flow Execution** panel on the right showing active agents, MCP tool calls and guardrail feedback.
+MARIA provides a split-pane Streamlit interface with a conversation panel on the left (supporting text, audio, and file uploads) and a live **Flow Execution** panel on the right showing active agents, MCP tool calls, and guardrail feedback.
 
 <p align="center">
   <img src="interface_exec.PNG" alt="MARIA interface showing a live PACS query and the agent execution panel" width="90%">
